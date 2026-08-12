@@ -27,6 +27,7 @@ promptfoo/
 ## Quick Start
 
 ### Run Evaluations
+
 ```bash
 npx promptfoo eval --no-cache
 ```
@@ -34,14 +35,17 @@ npx promptfoo eval --no-cache
 > **Always use `--no-cache`** when running evaluations. This project uses external script files (`devin.js`, `claude.js`, etc.) and an external prompt file (`prompt-under-test.md`). Promptfoo's cache keys are based on the provider string and prompt text — they do not detect changes inside referenced files. Running without `--no-cache` can return stale results after you modify a script or the prompt file.
 
 ### View Results
+
 Results are generated in `results.html` after each evaluation run.
 
 ## Configuration
 
 ### Active Provider
+
 The configuration currently uses **Devin CLI** as the default provider for both generating responses and grading rubric evaluations.
 
 ### Available Providers
+
 All scripts are cross-platform Node.js files that work on Windows, Linux, and Mac:
 
 - **Claude Code CLI** (`claude.js`) - Anthropic's Claude Code assistant
@@ -66,19 +70,21 @@ This eliminates the need for separate provider and grader scripts while maintain
 This demonstration includes three types of evaluations:
 
 ### 1. Deterministic Evaluations (contains/equiv)
+
 Simple pass/fail checks based on content presence or exact matches.
 
 **Example:**
+
 ```yaml
 - vars:
-    query: 'What is the difference between let and const in JavaScript?'
+    query: "What is the difference between let and const in JavaScript?"
   assert:
     - type: contains
-      value: 'let'
+      value: "let"
     - type: contains
-      value: 'const'
+      value: "const"
     - type: contains
-      value: 'reassign'
+      value: "reassign"
 ```
 
 ### 2. Rubric-Based Evaluations (`llm-rubric`)
@@ -102,19 +108,19 @@ The judge LLM is configured under `defaultTest.options.provider`. This project u
 
 Each `llm-rubric` assertion accepts these parameters:
 
-| Parameter   | Type          | Required | Description |
-|-------------|---------------|----------|-------------|
+| Parameter   | Type          | Required | Description                                                                                                                                         |
+| ----------- | ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `value`     | string        | Yes      | The natural language criterion to evaluate. Write it as an observable statement: "The response includes a code example" not "the response is good". |
-| `threshold` | float 0.0–1.0 | No       | Minimum score to pass this assertion. Defaults to `0.5` if omitted. |
-| `metric`    | string        | No       | Label shown in the promptfoo web UI results table — useful for identifying which dimension failed. |
-| `weight`    | number        | No       | Relative importance when computing the test's overall weighted score. `weight: 2` counts twice as much as `weight: 1`. Defaults to `1`. |
+| `threshold` | float 0.0–1.0 | No       | Minimum score to pass this assertion. Defaults to `0.5` if omitted.                                                                                 |
+| `metric`    | string        | No       | Label shown in the promptfoo web UI results table — useful for identifying which dimension failed.                                                  |
+| `weight`    | number        | No       | Relative importance when computing the test's overall weighted score. `weight: 2` counts twice as much as `weight: 1`. Defaults to `1`.             |
 
 #### Example
 
 ```yaml
 - vars:
-    query: 'Explain the concept of recursion in programming'
-  description: 'Recursion explanation - rubric with per-dimension scoring'
+    query: "Explain the concept of recursion in programming"
+  description: "Recursion explanation - rubric with per-dimension scoring"
   assert:
     # Core definition — highest weight; must score at least 0.7
     - type: llm-rubric
@@ -157,10 +163,11 @@ Each `llm-rubric` assertion accepts these parameters:
 Custom deterministic evaluation logic written in JavaScript. Functions live in `eval-script.js` and are referenced directly from the config using `file://path:functionName` syntax.
 
 **Example:**
+
 ```yaml
 - vars:
-    query: 'Write a function to validate an email address'
-  description: 'Email validation - script-based eval'
+    query: "Write a function to validate an email address"
+  description: "Email validation - script-based eval"
   assert:
     - type: javascript
       value: file://eval-script.js:hasCodeFormatting
@@ -172,16 +179,17 @@ Custom deterministic evaluation logic written in JavaScript. Functions live in `
 
 **Functions in `eval-script.js`:**
 
-| Function | Checks |
-|----------|--------|
-| `hasCodeFormatting(output)` | Response contains a fenced code block |
-| `explainsWhy(output)` | Response includes reasoning words (because, since, therefore…) |
-| `mentionsBestPractices(output)` | Response mentions best practices or common patterns |
-| `isConcise(output)` | Response is under 2000 characters |
+| Function                        | Checks                                                         |
+| ------------------------------- | -------------------------------------------------------------- |
+| `hasCodeFormatting(output)`     | Response contains a fenced code block                          |
+| `explainsWhy(output)`           | Response includes reasoning words (because, since, therefore…) |
+| `mentionsBestPractices(output)` | Response mentions best practices or common patterns            |
+| `isConcise(output)`             | Response is under 2000 characters                              |
 
 Each function returns `{ pass, score, reason }` so promptfoo can display a meaningful failure message.
 
 **Adding your own functions:**
+
 ```javascript
 module.exports = {
   yourCustomCheck: (output) => {
@@ -191,7 +199,7 @@ module.exports = {
 };
 ```
 
-For example, the `matchSchema-script.js` file contains a function that checks if the output matches a given JSON schema, and demonstrates how a custom function might be added. 
+For example, the `matchSchema-script.js` file contains a function that checks if the output matches a given JSON schema, and demonstrates how a custom function might be added.
 
 ## Running Scripts Directly
 
@@ -253,11 +261,11 @@ module.exports = {
   yourCustomFunction: (output) => {
     // Your evaluation logic
     return {
-      pass: true/false,
-      score: 0-1,
-      reason: 'Explanation of result'
+      pass: true / false,
+      score: 0 - 1,
+      reason: "Explanation of result",
     };
-  }
+  },
 };
 ```
 
@@ -275,16 +283,21 @@ module.exports = {
 ## Troubleshooting
 
 ### Provider CLI Installation
+
 Ensure your chosen CLI tool is properly installed and accessible in your PATH.
 
 ### Script Execution Issues
+
 If you encounter issues running the Node.js scripts:
+
 - Verify Node.js is installed: `node --version`
 - Check script permissions: `ls -la *.js` (should be executable)
 - Test scripts directly using the examples in "Running Scripts Directly" section
 
 ### Configuration Errors
+
 If promptfoo reports configuration errors:
+
 - Verify YAML syntax in `promptfooconfig.yaml`
 - Check that the referenced script files exist
 - Ensure model names match what your CLI tool supports
